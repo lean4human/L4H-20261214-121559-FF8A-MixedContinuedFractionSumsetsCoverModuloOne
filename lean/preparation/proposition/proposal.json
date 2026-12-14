@@ -1,0 +1,112 @@
+{
+  "clauses": [
+    {
+      "excerpt": "The continued fractions have integer part zero and positive integer partial quotients. Finite values use the conventions\n$$\n[\\,]=0,\\qquad [a_1,\\ldots,a_n]=\\frac{1}{a_1+[a_2,\\ldots,a_n]}\\quad(n\\ge 1).\n$$",
+      "id": "finite-evaluation",
+      "lean_fragment": "/-- Evaluate a finite regular continued fraction with integer part zero. -/\nprivate noncomputable def regularCF (digits : List ℕ) : ℝ :=\n  digits.foldr (fun digit tail => ((digit : ℝ) + tail)⁻¹) 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The value of an infinite continued fraction is the limit of its finite truncations.",
+      "id": "infinite-prefix-limit",
+      "lean_fragment": "/-- Infinite regular continued fractions are limits of their finite prefixes. -/\nprivate def infiniteRegularCF (allowed : ℕ → Prop) : Set ℝ :=\n  {x | ∃ digits : ℕ → ℕ, (∀ i, allowed (digits i)) ∧\n    Tendsto (fun n => regularCF ((List.range n).map digits)) atTop (𝓝 x)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each positive integer $k$, let $F_{\\le 2k}$ consist of the values of infinite regular continued fractions with all partial quotients between $1$ and $2k$, inclusive.",
+      "id": "upper-bounded-summand",
+      "lean_fragment": "private def upperBoundedCF (bound : ℕ) : Set ℝ :=\n  infiniteRegularCF (fun digit => 1 ≤ digit ∧ digit ≤ bound)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $F_{\\ge k}$ consist of $0$ and the values of all finite or infinite regular continued fractions with every partial quotient at least $k$.",
+      "id": "lower-bounded-summand",
+      "lean_fragment": "/-- The finite branch includes zero through the empty list. -/\nprivate def lowerBoundedCF (bound : ℕ) : Set ℝ :=\n  infiniteRegularCF (fun digit => 1 ≤ digit ∧ bound ≤ digit) ∪\n    {y | ∃ digits : List ℕ, (∀ digit ∈ digits, 1 ≤ digit ∧ bound ≤ digit) ∧\n      y = regularCF digits}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is it true that for every positive integer $k$,",
+      "id": "positive-threshold",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 1 ≤ k → ∀ r : ℝ,",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Equivalently, for every $k\\ge 1$ and every $r\\in\\mathbb{R}$, must there exist $x\\in F_{\\le 2k}$, $y\\in F_{\\ge k}$, and $m\\in\\mathbb{Z}$ with $x+y=r+m$?",
+      "id": "representation-witnesses",
+      "lean_fragment": "  ∀ k : ℕ, 1 ≤ k → ∀ r : ℝ,\n    ∃ x ∈ upperBoundedCF (2 * k), ∃ y ∈ lowerBoundedCF k,\n      ∃ m : ℤ, x + y = r + (m : ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nF_{\\le 2k}+F_{\\ge k}\\equiv\\mathbb{R}\\pmod 1?\n$$",
+      "id": "modulo-one-coverage",
+      "lean_fragment": "    ∃ x ∈ upperBoundedCF (2 * k), ∃ y ∈ lowerBoundedCF k,\n      ∃ m : ℤ, x + y = r + (m : ℝ)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-6eaff008b1d87253b3edc37ed778e1d76d878b9c",
+  "reading": {
+    "en": {
+      "contribution": "The Lean statement makes the two digit restrictions precise for every positive threshold. It admits finite expansions and zero on the lower bounded side and requires two admissible summands and an integer shift for each real number.",
+      "credit": "Maiken Gravgaard and Ying Wai Lee posed Conjecture 2.7 and gave the diameter obstruction for the equal threshold case. Their paper cites M. Hall for a sum of two continued fractions with small partial quotients and T. Cusick and R. Lee for a sum of continued fractions with large partial quotients.",
+      "motivation": "A diameter obstruction rules out using the same threshold for the upper and lower digit restrictions when the threshold is at least two. Gravgaard and Lee ask whether doubling the upper threshold makes the mixed sumset cover every residue modulo one.",
+      "statement": "For each positive integer $k$, let $F_{\\le 2k}$ consist of the values of infinite regular continued fractions with all partial quotients between $1$ and $2k$, inclusive. Let $F_{\\ge k}$ consist of $0$ and the values of all finite or infinite regular continued fractions with every partial quotient at least $k$.\n\nIs it true that for every positive integer $k$,\n$$\nF_{\\le 2k}+F_{\\ge k}\\equiv\\mathbb{R}\\pmod 1?\n$$\nEquivalently, for every $k\\ge 1$ and every $r\\in\\mathbb{R}$, must there exist $x\\in F_{\\le 2k}$, $y\\in F_{\\ge k}$, and $m\\in\\mathbb{Z}$ with $x+y=r+m$?",
+      "title": "Gravgaard–Lee Conjecture 2.7 on Continued-Fraction Sumsets Modulo One"
+    },
+    "zh": {
+      "contribution": "Lean 陈述对每个正整数阈值明确两个加数的逐位限制，下界一侧允许有限展开和零，并要求每个实数都能由两个许可的加数及整数平移表示。",
+      "credit": "Maiken Gravgaard 与 Ying Wai Lee 提出猜想 2.7，并给出上下界使用同一阈值时的直径障碍。论文援引 M. Hall 关于小部分商连分数和集的结果，以及 T. Cusick 与 R. Lee 关于大部分商连分数和集的结果。",
+      "motivation": "当阈值至少为二时，上下界使用同一阈值的和集受直径限制。Gravgaard 与 Lee 由此提出，将上界阈值加倍后，和集能否覆盖所有模一剩余类。",
+      "statement": "对每个正整数 $k$，令 $F_{\\le 2k}$ 为所有部分商均在 $1$ 到 $2k$ 之间（含端点）的无穷正则连分数的值组成的集合。令 $F_{\\ge k}$ 为 $0$ 与所有部分商均至少为 $k$ 的有限或无穷正则连分数的值组成的集合。\n\n是否对每个正整数 $k$ 都有\n$$\nF_{\\le 2k}+F_{\\ge k}\\equiv\\mathbb{R}\\pmod 1?\n$$\n等价地，对每个 $k\\ge 1$ 和每个 $r\\in\\mathbb{R}$，是否都存在 $x\\in F_{\\le 2k}$、$y\\in F_{\\ge k}$ 和 $m\\in\\mathbb{Z}$，使得 $x+y=r+m$？",
+      "title": "Gravgaard–Lee 猜想 2.7：正则连分数和集的模一全覆盖"
+    }
+  },
+  "repository": "lean4human/L4H-20261214-121559-FF8A-MixedContinuedFractionSumsetsCoverModuloOne",
+  "review_scope": {
+    "boundary_cases": "阈值一保留在全称域内。此时下界集合含整个半开单位区间，固定一个上界加数后即可覆盖所有剩余类。零阈值由正性前提排除。空列表是下界集合的零见证，非空有限列表包含单项展开。",
+    "correspondence": {
+      "conclusion": "对每个实数 r 存在两个分别属于上述集合的实数 x、y 和一个整数 m，使 x 与 y 的和等于 r 加 m。加数和整数均可依赖阈值及 r。",
+      "correspondence": "列表右折叠实现整数部分为零的有限递推。从零开始编号的数字流取长度为 n 的前缀，其极限定义无穷展开。上界集合仅取无穷流，下界集合另并有限列表。空列表值为零。将和集加整数后等于实数集展开为逐个实数的存在式，并以相反数换算整数平移。",
+      "definitions": "论文第 1 节第 1–2 页定义闵可夫斯基和与模一同余。第 1.1 节第 2 页定义逐位有上界的无穷正则连分数值集，第 3 页定义逐位有下界的无穷值集与有限值集及零的并。冻结 README 第 19–23 行给出递推、前缀极限及集合运算的约定。https://arxiv.org/pdf/2506.12513v2#page=1 https://arxiv.org/pdf/2506.12513v2#page=2 https://arxiv.org/pdf/2506.12513v2#page=3",
+      "hypotheses": "任取正整数阈值 k。第一个加数的每个部分商介于一和两倍阈值之间，两个端点均可取。第二个加数的每个部分商至少为该阈值，可由有限或无穷展开给出，亦可取零。",
+      "reviewer": "site-review-BZoIAc-JR0FpdLJ3q7KRTVcr1JfDq_fO4R2--p_fSzw",
+      "scope": "按固定 PDF、冻结 README 和 Target、登记快照及实施件作静态来源评审。猜想身份、论域和开放范围以论文第二版及随附材料为据。",
+      "source_statement": "Maiken Gravgaard 与 Ying Wai Lee，《Decomposition of real numbers into sums of Lüroth sets》，arXiv:2506.12513v2，2026 年 2 月 17 日。第 2.1 节猜想 2.7 的印刷页码和 PDF 页码均为 8。冻结 README 第 5–11 行展开猜想，第 15 行给出出处。https://arxiv.org/pdf/2506.12513v2#page=8"
+    },
+    "dependencies": "冻结目标导入 Mathlib，使用自然数列表和函数、实数加法与逆元、集合并、自然数前缀序列的极限和整数到实数的强制转换。来源对应使用正则连分数收敛及模一平移的基本性质。随附 Trureturing 声明处理猜想 2.8 的单位区间补集。",
+    "domains": "阈值和部分商用自然数表示，以显式不等式选出正整数。无限数字流用自然数索引，有限展开用自然数列表。展开值、加数和被表示数取实数，平移量取可正可负的整数。",
+    "nonvacuity": "任意正阈值的上界集合含常数数字流一的值，下界集合含零及值为阈值倒数的单项展开。对任意正阈值都能用两个许可的无穷展开表示零剩余类，具体见逐条审计。",
+    "preparer": "site-publication-6eaff008b1d87253b3edc37ed778e1d76d878b9c",
+    "reviewer": "site-review-BZoIAc-JR0FpdLJ3q7KRTVcr1JfDq_fO4R2--p_fSzw",
+    "source_sha256": "64aee5aff077bf367d98f616b7bd3d92f553ebeb35028536fafe49e1b271f9e7",
+    "target_digest": "dda83f120bdb1c0065c03bf29afff138c9cf95735529f69b82d7965aea16cecf"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Maiken Gravgaard",
+      "Ying Wai Lee"
+    ],
+    "locator": "Section 2.1, Conjecture 2.7, p. 8. Definitions in Sections 1 and 1.1, pp. 1–3.",
+    "path": "README.md",
+    "prior_credit": "Gravgaard and Lee posed the conjecture in Section 2.1. The same section gives the diameter obstruction for the variant with identical digit bounds.\nGravgaard 与 Lee 在第 2.1 节提出此猜想，并在同节给出上下阈值相同时的直径障碍。",
+    "revision": "6eaff008b1d87253b3edc37ed778e1d76d878b9c",
+    "sha256": "64aee5aff077bf367d98f616b7bd3d92f553ebeb35028536fafe49e1b271f9e7"
+  },
+  "source_digest": "64aee5aff077bf367d98f616b7bd3d92f553ebeb35028536fafe49e1b271f9e7",
+  "sources": {
+    "README.md": {
+      "sha256": "64aee5aff077bf367d98f616b7bd3d92f553ebeb35028536fafe49e1b271f9e7"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Filter\nopen scoped Topology\n\n/-- Evaluate a finite regular continued fraction with integer part zero. -/\nprivate noncomputable def regularCF (digits : List ℕ) : ℝ :=\n  digits.foldr (fun digit tail => ((digit : ℝ) + tail)⁻¹) 0\n\n/-- Infinite regular continued fractions are limits of their finite prefixes. -/\nprivate def infiniteRegularCF (allowed : ℕ → Prop) : Set ℝ :=\n  {x | ∃ digits : ℕ → ℕ, (∀ i, allowed (digits i)) ∧\n    Tendsto (fun n => regularCF ((List.range n).map digits)) atTop (𝓝 x)}\n\nprivate def upperBoundedCF (bound : ℕ) : Set ℝ :=\n  infiniteRegularCF (fun digit => 1 ≤ digit ∧ digit ≤ bound)\n\n/-- The finite branch includes zero through the empty list. -/\nprivate def lowerBoundedCF (bound : ℕ) : Set ℝ :=\n  infiniteRegularCF (fun digit => 1 ≤ digit ∧ bound ≤ digit) ∪\n    {y | ∃ digits : List ℕ, (∀ digit ∈ digits, 1 ≤ digit ∧ bound ≤ digit) ∧\n      y = regularCF digits}\n\n/-- Gravgaard and Lee, Conjecture 2.7, arXiv:2506.12513v2, p. 8. -/\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 1 ≤ k → ∀ r : ℝ,\n    ∃ x ∈ upperBoundedCF (2 * k), ∃ y ∈ lowerBoundedCF k,\n      ∃ m : ℤ, x + y = r + (m : ℝ)\n",
+    "state": "preparing",
+    "target_digest": "dda83f120bdb1c0065c03bf29afff138c9cf95735529f69b82d7965aea16cecf"
+  },
+  "target_id": "proposition"
+}
