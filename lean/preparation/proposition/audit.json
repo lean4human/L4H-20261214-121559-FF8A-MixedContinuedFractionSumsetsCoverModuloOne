@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "空列表取零，单项列表取该部分商的实数倒数。正性约束在这些分母上即可排除零分母。",
+      "clause": "finite-evaluation",
+      "conclusion": "按列表长度归纳，计算值与冻结题面的递推一致，首层直接取倒数给出整数部分为零的记法。",
+      "definitions": "右折叠的空列表值是零。列表首项转为实数后与尾部折叠值相加，再取倒数，恰好实现逐层嵌套分式。",
+      "dependencies": "此处使用 List.foldr、自然数到实数的转换和实数逆元。分母正性的归纳只用逐位下界和零初值。",
+      "hypotheses": "对允许的列表，空尾值为零。若尾部值非负且下一部分商至少为一，则分母为正，得到的倒数仍为正。",
+      "nonvacuity": "列表 [2] 的值为二分之一，列表 [1, 2] 的值为三分之二，后一例检验了尾部进入外层分母的顺序。",
+      "quantifiers": "对任意有限自然数列表逐项计算，正性由使用该计算的数字流或有限列表的逐位条件保证。",
+      "scope_and_credit": "README 第 19–22 行和 Target 第 6–8 行逐字命中。论文第 2 页以嵌套分式给出记法，第 3 页将零及有限值纳入下界集合。https://arxiv.org/pdf/2506.12513v2#page=2 https://arxiv.org/pdf/2506.12513v2#page=3",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "将数学第一个部分商放在 Lean 索引零。长度零前缀只增加一个初始项，长度趋于无穷时的极限保持相同。",
+      "clause": "infinite-prefix-limit",
+      "conclusion": "相邻收敛分数的差的绝对值等于相邻分母乘积的倒数，这些差可求和，故前缀值构成实数柯西序列并有唯一极限。极限条件选取的正是该无限展开的值。",
+      "definitions": "List.range n 按序给出零至 n 减一的索引，映射后恰含前 n 个部分商。Tendsto 从 atTop 到实数邻域表达前缀值趋于指定实数。",
+      "dependencies": "使用有限递推、List.range、List.map 和滤子极限。分母递推及相邻差公式由正则连分数的收敛分数递推及行列式恒等式得到。",
+      "hypotheses": "两个调用都保证每个部分商至少为一。收敛分母满足后项等于部分商乘前项加再前项，因此至少按斐波那契数增长。",
+      "nonvacuity": "常数数字流一满足位下界。其有限前缀依次给出零、一、二分之一、三分之二等，收敛到正根 (√5−1)/2。",
+      "quantifiers": "给定候选值，存在一条完整数字流，使每个索引的数字满足谓词，并使该同一数字流的有限前缀序列趋于候选值。",
+      "scope_and_credit": "README 第 23 行首句和 Target 第 10–13 行逐字命中。论文第 2 页给出无限嵌套分式，第 3 页对下界集合沿用该展开。https://arxiv.org/pdf/2506.12513v2#page=2 https://arxiv.org/pdf/2506.12513v2#page=3",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "阈值一给出允许的数字一和二。对任意正阈值，常数流一和常数流两倍阈值分别取到数字区间的两个端点。",
+      "clause": "upper-bounded-summand",
+      "conclusion": "成员值恰为部分商全在闭整数区间一至两倍阈值内的无穷展开值。上界集合的构造只有这一无穷分支。",
+      "definitions": "upperBoundedCF 以允许谓词 1 ≤ digit ∧ digit ≤ bound 调用无穷值集。Target 第 27 行把 bound 实例化为 2 * k。",
+      "dependencies": "集合定义依赖 infiniteRegularCF 的数字流和极限条件。把上界设为两倍阈值只用自然数乘法。",
+      "hypotheses": "阈值为正整数，故两倍阈值至少为二。两个不等式允许等号，每一位各自受相同的上界限制。",
+      "nonvacuity": "常数流一满足所有正阈值的上界条件，且其前缀收敛，故每次实例化都有一个合格的上界值。",
+      "quantifiers": "每个允许的阈值下，上界成员由一条从首项起逐位通过两个不等式的无穷数字流见证。",
+      "scope_and_credit": "README 第 5 行首句和 Target 第 15–16 行逐字命中。论文第 2 页定义一般上界，第 8 页猜想把它取为两倍阈值。https://arxiv.org/pdf/2506.12513v2#page=2 https://arxiv.org/pdf/2506.12513v2#page=8",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "空列表逐项条件自动成立。列表 [k] 给出 1/k，其中 k 等于一时值为一。对于正阈值，任何非空有限展开的值均为正。",
+      "clause": "lower-bounded-summand",
+      "conclusion": "无限见证给出原文无限分支，非空有限见证给出原文有限分支，空见证给出零。按来源这三种成员来源反向各有 Lean 见证。",
+      "definitions": "lowerBoundedCF 取无限值集和有限求值像的并。有限分支同时要求逐项满足条件及候选实数等于列表值。",
+      "dependencies": "这一对应使用集合并、列表成员关系、有限递推和无限前缀极限。前提 1 ≤ k 使两条数字下界合并为原文下界。",
+      "hypotheses": "传入 bound 为 k 且 k 至少为一，故 digit 至少为 k 已蕴含 digit 至少为一。显式正性在目标的量化域内保持同一成员范围。",
+      "nonvacuity": "每个正阈值都有零、单项 k 的倒数和常数流 k 的极限作为成员，分别检验了空列表、非空列表和无限流。",
+      "quantifiers": "成员资格可由无限数字流或某个有限长度的列表见证。两支各自要求每个出现的部分商通过同一条件。",
+      "scope_and_credit": "README 第 5 行末句和 Target 第 18–22 行逐字命中。论文第 3 页明确将零及所有合规则有限展开纳入下界集合。https://arxiv.org/pdf/2506.12513v2#page=3",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "零落在蕴含式前提之外。一满足前提并实际进入全称结论，后续所有自然数同样满足该前提。",
+      "clause": "positive-threshold",
+      "conclusion": "给任何正整数阈值都可对应到 Lean 的一个有前提的实例，反过来每个有前提的 Lean 实例都给一个原题实例。",
+      "definitions": "正整数与满足 1 ≤ k 的自然数一一对应，随后的上界参数是 2 * k，下界参数是同一个 k。",
+      "dependencies": "依赖自然数序、自然数乘法以及集合参数中的同一阈值。该全称范围由论文的数字索引和正整数实例约定确定。",
+      "hypotheses": "第 8 页猜想使用全文的正整数约定，旁边 Lüroth 条目显式排除一。对于猜想 2.7，Lean 的有效实例从一开始。",
+      "nonvacuity": "阈值一时下界集合含半开单位区间，固定上界集合的一个值后，以差的小数部分为第二个加数可满足全体实数实例。",
+      "quantifiers": "最外层对自然数 k 全称量化，以 1 ≤ k 限定有内容的实例，再在每个实例内部对全部实数量化。",
+      "scope_and_credit": "README 第 7 行和 Target 第 25–26 行逐字命中。论文第 8 页的 For any k ∈ ℕ 涵盖阈值一，原句及相邻命题共同确定边界。https://arxiv.org/pdf/2506.12513v2#page=8",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "整数平移可为零、正或负。对每个允许阈值，r 取某个上界值时可用该值配下界的零及整数零。",
+      "clause": "representation-witnesses",
+      "conclusion": "得到 x + y = r + m 的实数等式。如果改取代表 r + j，其中 j 是整数，同一对加数的整数见证变为 m − j。",
+      "definitions": "有界存在语法分别要求 x 与 y 属于各自的实数集合。m 取整数并转为实数，与 r 相加后和 x + y 比较。",
+      "dependencies": "使用两个集合的成员语义、实数加法及整数嵌入。常数流例使用嵌套递推及正极限所允许的取倒数。",
+      "hypotheses": "两项成员条件分别使用两倍阈值为上界和原阈值为下界。被表示数取整个实数域，因此可任选剩余类代表。",
+      "nonvacuity": "令 t = [k,k,…]，有 1/t = k+t。取 x = 1/(1+t) = [1,k,k,…] 及 y = t/(1+t) = [k+1,k,k,…]。两列各满足其数字限制，且 x+y=1，故 r=0 时可取 m=1。",
+      "quantifiers": "先固定任意正阈值和任意实数 r，再取两个实数加数及一个整数。三个见证在阈值与实数的量词内部。",
+      "scope_and_credit": "README 第 11 行和 Target 第 26–28 行逐字命中。第 2 页的模一约定与第 8 页猜想给出该等价表述。https://arxiv.org/pdf/2506.12513v2#page=2 https://arxiv.org/pdf/2506.12513v2#page=8",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "r 为整数时要求和本身为整数。取代表零或任意其他整数只改变平移见证，均表达同一个剩余类。",
+      "clause": "modulo-one-coverage",
+      "conclusion": "若扩张覆盖实数，则 r=x+y+n，取 m=−n 得 Lean 等式。若有 Lean 等式，则 r=(x+y)+(−m) 属于扩张和集。结合自动成立的反向包含得到原式。",
+      "definitions": "闵可夫斯基和的成员是两个集合成员之和。README 第 23 行的模一关系是两集合分别加整数后的集合相等。",
+      "dependencies": "等价性使用整数嵌入保持取负、实数加法结合律及等式移项。集合的两个包含分别由见证及实数闭合性给出。",
+      "hypotheses": "两个加数及整数的像都在实数中，故扩张和集包含于实数集。实数集加整数仍是实数集，可为每个实数选整数零。",
+      "nonvacuity": "上一条的两个许可展开之和为一，故任意正阈值下这个和的所有整数平移均落在扩张和集内。",
+      "quantifiers": "对每个固定正阈值，模一覆盖要求每个实数均属于和集加整数所得的扩张，逐个实数可选择其自己的分解。",
+      "scope_and_credit": "README 第 8–10 行和 Target 第 27–28 行逐字命中。论文第 1–2 页给出集合运算，第 8 页给出 Gravgaard 与 Lee 的覆盖猜想。https://arxiv.org/pdf/2506.12513v2#page=1 https://arxiv.org/pdf/2506.12513v2#page=2 https://arxiv.org/pdf/2506.12513v2#page=8",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "0d49f386e97fabae86237e375d271e603b3a9ef5d2baef9e8ebe792974bc5071",
+  "repository": "lean4human/L4H-20261214-121559-FF8A-MixedContinuedFractionSumsetsCoverModuloOne",
+  "reviewer_operation": "site-review-BZoIAc-JR0FpdLJ3q7KRTVcr1JfDq_fO4R2--p_fSzw",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "登记题号 L4H-20261214-121559-FF8A-MixedContinuedFractionSumsetsCoverModuloOne 的评审坐标是修订 1、提交 6eaff008b1d87253b3edc37ed778e1d76d878b9c 及目标 SHA-256 dda83f120bdb1c0065c03bf29afff138c9cf95735529f69b82d7965aea16cecf。冻结 README 第 1、5–11、15、19–23 行的标题、题面、出处及约定分别与登记和实施请求的英文字段逐字相同。登记和实施请求的中英文标题、题面、出处及约定相同。冻结 Target 的 UTF-8 字节（含末尾换行）与实施件 Target、业务请求及登记中解码后的 Lean 文本一致。PDF 的 SHA-256 108385e88928e8b80d2cad7250b86203e87bfd740decb7b167baf6efd9a922ca 与实施清单相符。七条证据逐字锚定冻结文件，覆盖递推、极限、两种逐位限制、阈值、见证以及集合覆盖。\n\n固定 PDF 第 8 页在给出同阈值和集的直径障碍后写道 “One can formulate the following alternative conjecture instead.” 随后的完整原句按 KaTeX 转写为 “Conjecture 2.7. For any $k\\in\\mathbb N$,\n$$F_{\\le 2k}+F_{\\ge k}\\equiv\\mathbb R\\pmod 1.$$” 第 1 节第 1–2 页定义集合和与模一同余，第 1.1 节第 2–3 页定义两个集合。正整数约定与第 2 页从第一项起的部分商索引、同页含一个加数的自然数倍和集约定，以及第 8 页从自然数中单独去掉一的相邻命题一致。第 3 页明列下界集合所含的零和有限展开。第 2 页连分数的嵌套分式确定整数部分为零的倒数递推，冻结题面以有限前缀极限写出其含义。https://arxiv.org/pdf/2506.12513v2#page=1 https://arxiv.org/pdf/2506.12513v2#page=2 https://arxiv.org/pdf/2506.12513v2#page=3 https://arxiv.org/pdf/2506.12513v2#page=8\n\n论文首页作者栏为 Maiken Gravgaard、Ying Wai Lee，并印有第二版的 arXiv 日期 2026 年 2 月 17 日。猜想所在段落由论文作者提出，冻结 README 第 15 行、登记的 authors、original-conjecture 引用的 origin.proposers 及 Target 第 24 行均与其对应。origin.sourceYear 记录该固定版本的年份，原材料将首提年份留待考证。论文第 2–3 页引 M. Hall 的两个小部分商加数结果，也将式 (1.2) 的 k 个下界受限加数结果归于 T. Cusick 与 R. Lee。后一篇为参考文献 [8]。猜想 2.7 的混合两加数覆盖由本文两位作者提出。https://arxiv.org/pdf/2506.12513v2#page=1 https://arxiv.org/pdf/2506.12513v2#page=3 https://arxiv.org/pdf/2506.12513v2#page=8 https://arxiv.org/pdf/2506.12513v2#page=35\n\n阈值一可由下界集合含整个半开单位区间得到覆盖。固定任意上界加数 x 后，取 r−x 的小数部分为 y 即可。其余阈值的覆盖在固定版本列为猜想。第 8 页直径障碍对应上界为 k 的情形，定理 2.5、猜想 2.6 和第 6.4 节证明处理 Lüroth 展开。第 9 页猜想 2.8 用所有上界集合的并及该并在闭单位区间的补集。随附提交 4180091953eec0634b66744bd54bc841433bfea5 中 GravgaardLeeZeroResidue.lean 第 377–388 行的 claim 与 result 正是这一补集命题及其否证。对 2.7，每个正整数阈值的两个允许加数可同时取有界无穷展开并使和为一，因此该缺零剩余类的论证只对应 2.8。所核材料里的完整形式化解答对应 2.8，2.7 的后续文献状态未获核实。https://arxiv.org/pdf/2506.12513v2#page=8 https://arxiv.org/pdf/2506.12513v2#page=9 https://arxiv.org/pdf/2506.12513v2#page=29 https://github.com/the-omega-institute/trureturing/blob/4180091953eec0634b66744bd54bc841433bfea5/D5/S1/Depth/ContinuedFractions/GravgaardLeeZeroResidue.lean#L377-L388\n\n评审正文的字段与 Daugherty 猜想 6.2 的 HTTP 200 提交样例、随后状态 submitted 的读回及本地 ProblemReviewInput 对照。正文依次提供冻结坐标、proposal 和 audit。两个语言条目各仅有 motivation、credit、contribution 三个纯文本字段。审计采用 supported 和逐条 matches，每条审计以 clause 对应 proposal 的 id。站点补入来源、评审者和包摘要，样例中的参与者披露随其提交记录另行处理。该证据按严格业务正文格式保存。",
+  "source_digest": "64aee5aff077bf367d98f616b7bd3d92f553ebeb35028536fafe49e1b271f9e7",
+  "target_id": "proposition"
+}
